@@ -51,7 +51,7 @@ clases `tv-*`, eventos `tv-*`) se dejaron iguales a TopoVías para poder copiar 
 
 ## Al publicar (solo cuando Brian lo autorice)
 - Subir `TV_VERSION` en index.html, `CACHE_VERSION` en sw.js (ej. "2" y "minicivil-v2") y la versión del
-  `<title>` (hoy "Mini Civil v70").
+  `<title>` (hoy "Mini Civil v71").
 - `node pruebas/sintaxis.js` (sintaxis de cada `<script>` y versión igual en los dos archivos; corre también en
   GitHub en cada push a `main`, `.github/workflows/sintaxis.yml`).
 - Batería completa, **cada 5 versiones** (última v68, siguiente v73; Brian, 2026-11-01): `node pruebas/correr.js` (57 pruebas en PC, celular y tablet, también sin conexión con servidor real; `SOLO=nombre` corre algunas). Rápidas: `node pruebas/abrir.js` y `W=390 node pruebas/abrir.js` (PC y celular); `node pruebas/importar.js` si se tocaron los puntos o el DXF; `node pruebas/nube.js` si se tocó Drive o los datos.
@@ -76,6 +76,16 @@ clases `tv-*`, eventos `tv-*`) se dejaron iguales a TopoVías para poder copiar 
 | PROYECTOS (Mini Civil) | **Espacio en el celular (v26)**: en la pestaña Dibujo no se dibuja `mc-barra-proy`; el botón de volver (`mc-volver`, solo la flecha) y `tv-acciones` (tema, Drive, guardado) van dentro de la fila del dibujo (`mc-barra-dib`), que `App` le pasa a `TabDibujo` en el prop `cabecera`. En las otras pestañas la fila sigue igual. En el Dibujo, nuevo/renombrar/duplicar/borrar/importar/tabla/DXF se fueron al menú `⋯` (`mc-mas`, panel `tv-dib-mas`, botones `mc-mas-*`), y la franja de comando `tv-dib-cmd` flota sobre el lienzo (`position: absolute`, ancho al contenido, `pointer-events: none` salvo en sus botones por la regla del `<style>`; se parte en varias líneas si hay muchos botones). El lienzo pasa de 479 a 601 px en el celular (del 57 % al 71 % de la pantalla). `proyectoNuevo` (`{ id, nombre, creado, dibujos }`), `useLocalProyectos` (guarda en `TV_KEY`, con deshacer), `copiaDeProyectos` (para `FalloApp`), `Logo`, `TarjetaNube`, `PantallaProyectos`, `App` (inicio = lista de proyectos; proyecto = pestañas `nav.tab`: Dibujo, Superficies…; desde la v22, dentro de un proyecto NO se dibuja la barra `tv-header`: el tema, Drive y el estado de guardado van en la fila del proyecto `mc-barra-proy`, y `tv-main` lleva `mc-sin-barra` para el margen de la franja de estado del celular. En el inicio la barra con el logo sigue), `FalloApp`, arranque y aviso de versión nueva |
 
 ## Estado y lo que sigue
+- Versión 71 (2026-12-11, Brian mandó textos sobre repositorios de Google y pidió "prepara la v71 con las mejoras… guarda una versión
+  anterior"; respaldo de la v70 en la rama `respaldo-v70`). Idea de FlatBuffers (google/flatbuffers, `ts/byte-buffer.ts`: no arma los datos,
+  los lee cuando hacen falta). Medido con un plano de prueba de 223 000 objetos (freno 4×): leer y armar 2,3 s; leer sin armar 0,84 s;
+  OPFS 0,6 s; pedir el pedazo siguiente mientras se arma el actual, sin ganancia (no se hizo). **Vista previa que se mueve**: `VistaPrevia`
+  se queda con su motor mientras se arma el plano; un dedo o el ratón la mueven, dos dedos o la rueda la acercan (`llevar`), y la vista
+  queda en `VISTA_PREVIA` = { id del dibujo, cx, cy, k }. Al abrir, el Dibujo usa esa vista si es de su dibujo (si no se movió, "Ver todo"
+  como siempre). Editar sigue esperando a que se armen los objetos (aviso "ya puedes moverlo y acercarlo; para editar, espera al 100 %").
+  `window.MC_ESPERA_PREVIA` (una promesa) frena el armado: solo las pruebas. Prueba nueva `pruebas/v71.js`. No cambia el formato guardado.
+  Descartado: CanvasKit/Skia (Chrome ya lo usa por dentro; la app dibuja con WebGL/WebGPU), Filament (3D de juegos), OPFS (0,2 s más a
+  cambio de mover todos los datos guardados). Lo que queda: dejar editar antes de tener todos los objetos (objetos perezosos, toca ~120 sitios).
 - Versión 70 (2026-11-12, Brian con capturas del celular en "Preparando el dibujo · 40 000 de 223 037": "aún es muy lenta"). Era un
   proyecto YA guardado: esa etapa corría entera en cada apertura. Medido aquí abriendo el UBE1901 guardado con el procesador frenado
   4 veces (guion `abrirproy.js` del scratchpad; la subida a la tarjeta no se puede medir en la nube): 12,2 s hasta poder trabajar.
