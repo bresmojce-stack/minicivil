@@ -51,7 +51,7 @@ clases `tv-*`, eventos `tv-*`) se dejaron iguales a TopoVías para poder copiar 
 
 ## Al publicar (solo cuando Brian lo autorice)
 - Subir `TV_VERSION` en index.html, `CACHE_VERSION` en sw.js (ej. "2" y "minicivil-v2") y la versión del
-  `<title>` (hoy "Mini Civil v71").
+  `<title>` (hoy "Mini Civil v72").
 - `node pruebas/sintaxis.js` (sintaxis de cada `<script>` y versión igual en los dos archivos; corre también en
   GitHub en cada push a `main`, `.github/workflows/sintaxis.yml`).
 - Batería completa, **cada 5 versiones** (última v68, siguiente v73; Brian, 2026-11-01): `node pruebas/correr.js` (57 pruebas en PC, celular y tablet, también sin conexión con servidor real; `SOLO=nombre` corre algunas). Rápidas: `node pruebas/abrir.js` y `W=390 node pruebas/abrir.js` (PC y celular); `node pruebas/importar.js` si se tocaron los puntos o el DXF; `node pruebas/nube.js` si se tocó Drive o los datos.
@@ -76,6 +76,16 @@ clases `tv-*`, eventos `tv-*`) se dejaron iguales a TopoVías para poder copiar 
 | PROYECTOS (Mini Civil) | **Espacio en el celular (v26)**: en la pestaña Dibujo no se dibuja `mc-barra-proy`; el botón de volver (`mc-volver`, solo la flecha) y `tv-acciones` (tema, Drive, guardado) van dentro de la fila del dibujo (`mc-barra-dib`), que `App` le pasa a `TabDibujo` en el prop `cabecera`. En las otras pestañas la fila sigue igual. En el Dibujo, nuevo/renombrar/duplicar/borrar/importar/tabla/DXF se fueron al menú `⋯` (`mc-mas`, panel `tv-dib-mas`, botones `mc-mas-*`), y la franja de comando `tv-dib-cmd` flota sobre el lienzo (`position: absolute`, ancho al contenido, `pointer-events: none` salvo en sus botones por la regla del `<style>`; se parte en varias líneas si hay muchos botones). El lienzo pasa de 479 a 601 px en el celular (del 57 % al 71 % de la pantalla). `proyectoNuevo` (`{ id, nombre, creado, dibujos }`), `useLocalProyectos` (guarda en `TV_KEY`, con deshacer), `copiaDeProyectos` (para `FalloApp`), `Logo`, `TarjetaNube`, `PantallaProyectos`, `App` (inicio = lista de proyectos; proyecto = pestañas `nav.tab`: Dibujo, Superficies…; desde la v22, dentro de un proyecto NO se dibuja la barra `tv-header`: el tema, Drive y el estado de guardado van en la fila del proyecto `mc-barra-proy`, y `tv-main` lleva `mc-sin-barra` para el margen de la franja de estado del celular. En el inicio la barra con el logo sigue), `FalloApp`, arranque y aviso de versión nueva |
 
 ## Estado y lo que sigue
+- Versión 72 (2026-12-13, Brian: la cota de una curva salía en pedazos y con la letra más chica): **cota de curva**. La cota puede
+  llevar `bul` (curvatura de a→b, como el lado de la polilínea): `{ t: "cota", a, b, d, bul }`, su línea es el arco de al lado
+  (`DIB.cotaArco`: radio r + d, negativa = hacia el centro) y mide el largo de la curva (`DIB.medidaCota`), no la cuerda. Auto
+  acotar usa `DIB.lados` (antes `segmentos`, que medía la cuerda) y un lado curvo da UNA cota de arco; en una figura cerrada, si el
+  arco se mete en ella, la cota va hacia el centro del arco (queda por fuera de la figura). El arco (`ar`) con "Arco" da una cota de
+  arco en vez del texto suelto "Arco …" que crecía con el plano. "Un lado" en una polilínea con curvas usa `ladoCercano` (mide sobre
+  la curva). Se pinta en el svg (path con A, letra 12/800 como las rectas, girada con la tangente, 9 px por fuera), en el DXF
+  (POLYLINE de 2 vértices con 42, marcas y TEXT), en las hojas (`primsVentana`), al tocar y en Elegir ("Largo de la curva"). Sin
+  `bul` todo igual. Queda: una curva de un DXF hecha de muchas rectas cortas lleva una cota por recta. Prueba nueva
+  `pruebas/acotarcurvas.js` (PC y celular, en la batería). La APK copia la misma regla.
 - Versión 71 (2026-12-11, Brian mandó textos sobre repositorios de Google y pidió "prepara la v71 con las mejoras… guarda una versión
   anterior"; respaldo de la v70 en la rama `respaldo-v70`). Idea de FlatBuffers (google/flatbuffers, `ts/byte-buffer.ts`: no arma los datos,
   los lee cuando hacen falta). Medido con un plano de prueba de 223 000 objetos (freno 4×): leer y armar 2,3 s; leer sin armar 0,84 s;
